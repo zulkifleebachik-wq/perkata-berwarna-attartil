@@ -261,7 +261,7 @@ async function buka(kod,senyap){
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(D.s),iterations:D.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
   const ct=u8(document.getElementById('isiKunci').textContent.trim());
   const p=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(D.i)},k,ct)));
-  LS.set(KK,norm(kod));
+  LS.del(KK);
   const baru=LS.get(PX+'-n')===null;
   const g=document.getElementById('gayaKunci');if(g)g.remove();
   document.body.innerHTML=p.h;const s=document.createElement('script');s.textContent=p.j+(baru&&!senyap?';pergi(1)':'');document.body.appendChild(s);
@@ -270,7 +270,7 @@ async function buka(kod,senyap){
 }
 $('#fKod').addEventListener('submit',async e=>{e.preventDefault();const v=$('#iKod').value;if(!norm(v)){msg('Sila taip kod akses.','Please type the access code.');return}
  $('#bKod').disabled=true;msg('Membuka…','Opening…');const ok=await buka(v,false);if(!ok){$('#bKod').disabled=false;$('#iKod').select()}});
-const simpan=LS.get(KK);if(simpan){$('#fKod').style.visibility='hidden';buka(simpan,true).then(ok=>{if(!ok)$('#fKod').style.visibility=''})}
+LS.del(KK);
 })();
 </script>
 </body>
