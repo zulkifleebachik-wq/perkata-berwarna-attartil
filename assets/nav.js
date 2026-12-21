@@ -76,7 +76,8 @@
   if (ay.length && crumb) {
     var name = crumb.getAttribute('data-surah') || '';
     var pm = location.pathname.match(/\/([0-9]+)-([0-9]+)\/$/);
-    var part = pm ? pm[1] + '–' + pm[2] : '';
+    var cm = (crumb.textContent || '').match(/([0-9]+)–([0-9]+)/);
+    var part = pm ? pm[1] + '–' + pm[2] : (cm ? cm[1] + '–' + cm[2] : '');
     var timer = null;
     var save = function () {
       var lg = document.querySelector('.legend');
@@ -151,7 +152,8 @@
       try { from = sessionStorage.getItem('pb-nav-from') || ''; } catch (x) {}
       if (!from && fromThisSite()) from = new URL(document.referrer).pathname;
       var hit = null;
-      for (var i = 0; i < rec.length; i++) if (rec[i].p === from) { hit = rec[i]; break; }
+      // Hanya bacaan PALING akhir (elak jalur lama selepas muat semula halaman).
+      if (rec.length && rec[0].p === from) hit = rec[0];
       if (hit) {
         var b = el('a', 'nv-backbar');
         b.href = href(hit);
