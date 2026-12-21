@@ -19,6 +19,17 @@
       if (fromThisSite() && history.length > 1) { e.preventDefault(); history.back(); }
       return;
     }
+    // Lompatan dalam halaman yang sama (Pilih ayat, isi kandungan Ilmu): jangan tambah
+    // langkah baharu dalam sejarah, supaya ← Kembali sentiasa berundur ikut urutan HALAMAN.
+    var h = t.closest('a[href^="#"]');
+    if (h && !h.closest('.nv-top') && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      var id = decodeURIComponent((h.getAttribute('href') || '').slice(1));
+      if (id && document.getElementById(id)) {
+        e.preventDefault();
+        location.replace('#' + id);
+        return;
+      }
+    }
     if (t.closest('.nv-up') || t.closest('.nv-top')) {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
