@@ -72,7 +72,7 @@
       var top = lg ? lg.getBoundingClientRect().bottom : 0;
       var cur = null;
       for (var i = 0; i < ay.length; i++) {
-        if (ay[i].getBoundingClientRect().bottom > top + 40) { cur = ay[i]; break; }
+        if (ay[i].getBoundingClientRect().bottom > top + 120) { cur = ay[i]; break; }
       }
       if (!cur) return;
       var d = { p: location.pathname, a: cur.id, n: name, v: cur.id.slice(1), r: part, t: Date.now() };
