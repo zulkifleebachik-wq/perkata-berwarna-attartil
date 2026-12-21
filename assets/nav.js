@@ -19,7 +19,7 @@
       if (fromThisSite() && history.length > 1) { e.preventDefault(); history.back(); }
       return;
     }
-    if (t.closest('.nv-up')) {
+    if (t.closest('.nv-up') || t.closest('.nv-top')) {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
