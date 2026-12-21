@@ -36,12 +36,21 @@
   var KEY = 'pb-nav-resume';   // ayat terakhir (lama, dikekalkan)
   var RKEY = 'pb-nav-recent';  // 3 halaman terakhir dibaca
   var PATH_RE = /^\/[a-z0-9-]+\/([0-9]+-[0-9]+\/)?$/;
+  var ILMU_RE = /^\/ilmu\/([a-z0-9-]+\/)*$/;
+  function okEntry(d) { return d && ((PATH_RE.test(d.p) && /^a[0-9]+$/.test(d.a)) || (d.k === 'i' && ILMU_RE.test(d.p) && /^[A-Za-z0-9_-]*$/.test(d.a || ''))); }
+  function pushRecent(d) {
+    try {
+      var r = loadRecent().filter(function (e) { return e.p !== d.p; });
+      r.unshift(d);
+      localStorage.setItem(RKEY, JSON.stringify(r.slice(0, 3)));
+    } catch (x) {}
+  }
 
   function loadRecent() {
     try {
       var r = JSON.parse(localStorage.getItem(RKEY) || '[]');
       if (!Array.isArray(r)) r = [];
-      r = r.filter(function (d) { return d && PATH_RE.test(d.p) && /^a[0-9]+$/.test(d.a); });
+      r = r.filter(okEntry);
       if (!r.length) {
         var o = JSON.parse(localStorage.getItem(KEY) || 'null');
         if (o && PATH_RE.test(o.p) && /^a[0-9]+$/.test(o.a)) r = [o];
@@ -69,14 +78,34 @@
       var d = { p: location.pathname, a: cur.id, n: name, v: cur.id.slice(1), r: part, t: Date.now() };
       try {
         localStorage.setItem(KEY, JSON.stringify(d));
-        var r = loadRecent().filter(function (e) { return e.p !== d.p; });
-        r.unshift(d);
-        localStorage.setItem(RKEY, JSON.stringify(r.slice(0, 3)));
       } catch (x) {}
+      pushRecent(d);
     };
     window.addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(save, 700); }, { passive: true });
     window.addEventListener('pagehide', save);
     setTimeout(save, 2500);
+  }
+
+  // Halaman Ilmu Bahasa: simpan tajuk dan bahagian yang sedang dibaca.
+  var ic = document.querySelector('.nv-icrumb');
+  if (ic && ILMU_RE.test(location.pathname)) {
+    var ititle = ic.getAttribute('data-title') || document.title.split(' · ')[0];
+    var secs = Array.prototype.filter.call(document.querySelectorAll('.pg [id]'), function (e) {
+      return e.tagName !== 'INPUT' && /^[A-Za-z0-9_-]+$/.test(e.id);
+    });
+    var itimer = null;
+    var isave = function () {
+      var bar = document.querySelector('.bar');
+      var top = bar ? bar.getBoundingClientRect().bottom : 0;
+      var cur = '';
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].getBoundingClientRect().top <= top + 60) cur = secs[i].id; else break;
+      }
+      pushRecent({ k: 'i', p: location.pathname, a: cur, n: ititle, t: Date.now() });
+    };
+    window.addEventListener('scroll', function () { clearTimeout(itimer); itimer = setTimeout(isave, 700); }, { passive: true });
+    window.addEventListener('pagehide', isave);
+    setTimeout(isave, 2500);
   }
 
   function el(tag, cls, txt) {
@@ -91,8 +120,9 @@
     parent.appendChild(a); parent.appendChild(b);
   }
   function label(d) {
-    return 'Surah ' + String(d.n || '').slice(0, 40);
+    return (d.k === 'i' ? '📘 ' : 'Surah ') + String(d.n || '').slice(0, 50);
   }
+  function href(d) { return d.p + (d.a ? '#' + d.a : ''); }
 
   // Laman Utama: (B) jalur "Kembali ke bacaan tadi" + (A) "Bacaan terkini".
   var slot = document.getElementById('nv-resume');
@@ -107,10 +137,10 @@
         for (var i = 0; i < rec.length; i++) if (rec[i].p === ref) { hit = rec[i]; break; }
         if (hit) {
           var b = el('a', 'nv-backbar');
-          b.href = hit.p + '#' + hit.a;
+          b.href = href(hit);
           var t1 = el('span', 'nv-bb1'); bi(t1, '↩ Kembali ke bacaan tadi', '↩ Back to what you were reading');
-          var t2 = el('b'); t2.appendChild(document.createTextNode(label(hit) + ' · '));
-          bi(t2, 'ayat ' + hit.v, 'verse ' + hit.v);
+          var t2 = el('b'); t2.appendChild(document.createTextNode(label(hit) + (hit.k === 'i' ? '' : ' · ')));
+          if (hit.k === 'i') { t2.textContent = label(hit); } else { bi(t2, 'ayat ' + hit.v, 'verse ' + hit.v); }
           b.appendChild(t1); b.appendChild(t2);
           slot.appendChild(b); shown = true;
         }
@@ -123,10 +153,11 @@
       box.appendChild(h);
       rec.forEach(function (d, i) {
         var a = el('a', 'nv-ri' + (i === 0 ? ' nv-r0' : ''));
-        a.href = d.p + '#' + d.a;
+        a.href = href(d);
         var nm = el('span', 'nv-rn', (i === 0 ? '▶ ' : '') + label(d));
         var sub = el('span', 'nv-rs');
-        bi(sub, (d.r ? 'Ayat ' + d.r + ' · ' : '') + 'sampai ayat ' + d.v, (d.r ? 'Verses ' + d.r + ' · ' : '') + 'at verse ' + d.v);
+        if (d.k === 'i') bi(sub, 'Ilmu Bahasa al-Qur’an', 'Qur’anic Language');
+        else bi(sub, (d.r ? 'Ayat ' + d.r + ' · ' : '') + 'sampai ayat ' + d.v, (d.r ? 'Verses ' + d.r + ' · ' : '') + 'at verse ' + d.v);
         a.appendChild(nm); a.appendChild(sub);
         box.appendChild(a);
       });
