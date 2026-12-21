@@ -159,13 +159,13 @@ ul.jenis{list-style:none;padding:0;margin:10px 0}ul.jenis li{margin:6px 0;font-s
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips span.c{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:16px}
 .ulama,.ayah,.tahu,.refl,.khilaf,.chips span.c{min-width:0;overflow-wrap:break-word}
 </style>
-</head>
+<style id="nav-css">.nv-back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:20px;background:var(--gold);color:var(--bg)!important;font-weight:800;text-decoration:none!important;white-space:nowrap}.nv-back:hover,.nv-back:focus-visible{filter:brightness(1.08)}.nv-fab{position:fixed;right:14px;z-index:40;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;text-decoration:none!important;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .2s}.nv-home{bottom:16px;background:#3D9002;color:#fff!important}.nv-up{bottom:78px;background:var(--gold);color:var(--bg)!important;font-weight:800}.nv-hide{opacity:0;pointer-events:none}@media print{.nv-fab,.nv-back,.nv-pager,.nv-crumb{display:none!important}}.nv-bw{display:inline-flex;flex-wrap:wrap;gap:8px 12px;align-items:center}</style></head>
 <body>
 <input type="radio" name="lg" id="lg-ms" class="sr" checked aria-label="Bahasa Melayu">
 <input type="radio" name="lg" id="lg-en" class="sr" aria-label="English">
 <input type="checkbox" id="th" class="sr" aria-label="Tema cerah / Light theme">
 <div class="pg"><div class="wrap">
-<div class="bar"><a href="../"><span class="lm">‹ Balāghah Mudah</span><span class="le">‹ Balāghah Made Easy</span></a>
+<div class="bar"><span class="nv-bw"><a class="nv-back" href="/" aria-label="Kembali ke halaman sebelum / Back">← <span class="lm">Kembali</span><span class="le" lang="en">Back</span></a><a href="../"><span class="lm">‹ Balāghah Mudah</span><span class="le">‹ Balāghah Made Easy</span></a></span>
 <span><label for="lg-ms">BM</label> <label for="lg-en">EN</label> <label for="th">☀︎/☾</label></span></div>
 <div class="card">
 <p class="kicker"><span class="lm">Balāghah Mudah · Bab 5</span><span class="le" lang="en">Balāghah Made Easy · Chapter 5</span></p>
@@ -279,5 +279,5 @@ ul.jenis{list-style:none;padding:0;margin:10px 0}ul.jenis li{margin:6px 0;font-s
 <footer><span class="lm">AtTartil Quranic Institute, Singapura · Disusun oleh Ustaz Zulkiflee Bachik</span><span class="le">AtTartil Quranic Institute, Singapore · Compiled by Ustaz Zulkiflee Bachik</span></footer>
 </div></div>
 <script>try{if(localStorage.getItem('yq-lang2')==='en')document.getElementById('lg-en').checked=true;document.querySelectorAll('input[name=lg]').forEach(function(e){e.addEventListener('change',function(){try{localStorage.setItem('yq-lang2',document.getElementById('lg-en').checked?'en':'ms')}catch(x){}})})}catch(e){}</script>
-</body>
+<a class="nv-fab nv-up nv-hide" href="#" aria-label="Ke atas / Back to top">↑</a><a class="nv-fab nv-home" href="/" aria-label="Laman Utama / Home">🏠</a><script defer src="/assets/nav.js"></script>
 </html>
