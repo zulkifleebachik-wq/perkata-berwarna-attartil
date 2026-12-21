@@ -137,24 +137,30 @@
 
   // Laman Utama: (B) jalur "Kembali ke bacaan tadi" + (A) "Bacaan terkini".
   var slot = document.getElementById('nv-resume');
-  if (slot) {
+  // Halaman yang baru ditinggalkan (sessionStorage): betul juga bila pengguna kembali
+  // ke Laman Utama dengan butang Kembali (laman dipulihkan dari cache, referrer lama).
+  function renderHome() {
+    if (!slot) return;
+    while (slot.firstChild) slot.removeChild(slot.firstChild);
+    slot.hidden = true;
     var rec = loadRecent();
     var shown = false;
-    // B: hanya jika pengguna baru datang dari halaman surah laman ini.
+    // B: jalur "Kembali ke bacaan tadi" — halaman surah/Ilmu yang baru sahaja ditinggalkan.
     try {
-      if (fromThisSite()) {
-        var ref = new URL(document.referrer).pathname;
-        var hit = null;
-        for (var i = 0; i < rec.length; i++) if (rec[i].p === ref) { hit = rec[i]; break; }
-        if (hit) {
-          var b = el('a', 'nv-backbar');
-          b.href = href(hit);
-          var t1 = el('span', 'nv-bb1'); bi(t1, '↩ Kembali ke bacaan tadi', '↩ Back to what you were reading');
-          var t2 = el('b'); t2.appendChild(document.createTextNode(label(hit) + (hit.k === 'i' ? '' : ' · ')));
-          if (hit.k === 'i') { t2.textContent = label(hit); } else { bi(t2, 'ayat ' + hit.v, 'verse ' + hit.v); }
-          b.appendChild(t1); b.appendChild(t2);
-          slot.appendChild(b); shown = true;
-        }
+      var from = '';
+      try { from = sessionStorage.getItem('pb-nav-from') || ''; } catch (x) {}
+      if (!from && fromThisSite()) from = new URL(document.referrer).pathname;
+      var hit = null;
+      for (var i = 0; i < rec.length; i++) if (rec[i].p === from) { hit = rec[i]; break; }
+      if (hit) {
+        var b = el('a', 'nv-backbar');
+        b.href = href(hit);
+        var t1 = el('span', 'nv-bb1'); bi(t1, '↩ Kembali ke bacaan tadi', '↩ Back to what you were reading');
+        var t2 = el('b');
+        if (hit.k === 'i') { t2.textContent = label(hit); }
+        else { t2.appendChild(document.createTextNode(label(hit) + ' · ')); bi(t2, 'ayat ' + hit.v, 'verse ' + hit.v); }
+        b.appendChild(t1); b.appendChild(t2);
+        slot.appendChild(b); shown = true;
       }
     } catch (x) {}
     // A: senarai 3 bacaan terkini.
@@ -175,5 +181,17 @@
       slot.appendChild(box); shown = true;
     }
     if (shown) slot.hidden = false;
+  }
+  if (slot) {
+    renderHome();
+    // Dipulihkan dari cache (butang Kembali): lukis semula dengan bacaan terkini.
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted) renderHome(); });
+    try { sessionStorage.removeItem('pb-nav-from'); } catch (x) {}
+    window.addEventListener('pagehide', function () { try { sessionStorage.removeItem('pb-nav-from'); } catch (x) {} });
+  } else if (crumb || ic) {
+    // Halaman surah / Ilmu: catat bahawa pengguna meninggalkan halaman ini.
+    window.addEventListener('pagehide', function () {
+      try { sessionStorage.setItem('pb-nav-from', location.pathname); } catch (x) {}
+    });
   }
 })();
