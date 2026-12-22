@@ -145,44 +145,30 @@
     while (slot.firstChild) slot.removeChild(slot.firstChild);
     slot.hidden = true;
     var rec = loadRecent();
-    var shown = false;
-    // B: jalur "Kembali ke bacaan tadi" — halaman surah/Ilmu yang baru sahaja ditinggalkan.
+    if (!rec.length) return;
+    // SATU kad sahaja: bacaan paling akhir (keputusan UZB 22 Dis 2026 — elak semak).
+    var d = rec[0];
+    var just = false;
     try {
       var from = '';
       try { from = sessionStorage.getItem('pb-nav-from') || ''; } catch (x) {}
       if (!from && fromThisSite()) from = new URL(document.referrer).pathname;
-      var hit = null;
-      // Hanya bacaan PALING akhir (elak jalur lama selepas muat semula halaman).
-      if (rec.length && rec[0].p === from) hit = rec[0];
-      if (hit) {
-        var b = el('a', 'nv-backbar');
-        b.href = href(hit);
-        var t1 = el('span', 'nv-bb1'); bi(t1, '↩ Kembali ke bacaan tadi', '↩ Back to what you were reading');
-        var t2 = el('b');
-        if (hit.k === 'i') { t2.textContent = label(hit); }
-        else { t2.appendChild(document.createTextNode(label(hit) + ' · ')); bi(t2, 'ayat ' + hit.v, 'verse ' + hit.v); }
-        b.appendChild(t1); b.appendChild(t2);
-        slot.appendChild(b); shown = true;
-      }
+      just = (from === d.p);
     } catch (x) {}
-    // A: senarai 3 bacaan terkini.
-    if (rec.length) {
-      var box = el('div', 'nv-recent');
-      var h = el('div', 'nv-rh'); bi(h, '📖 Bacaan terkini', '📖 Recently read');
-      box.appendChild(h);
-      rec.forEach(function (d, i) {
-        var a = el('a', 'nv-ri' + (i === 0 ? ' nv-r0' : ''));
-        a.href = href(d);
-        var nm = el('span', 'nv-rn', (i === 0 ? '▶ ' : '') + label(d));
-        var sub = el('span', 'nv-rs');
-        if (d.k === 'i') bi(sub, 'Ilmu Bahasa al-Qur’an', 'Qur’anic Language');
-        else bi(sub, (d.r ? 'Ayat ' + d.r + ' · ' : '') + 'sampai ayat ' + d.v, (d.r ? 'Verses ' + d.r + ' · ' : '') + 'at verse ' + d.v);
-        a.appendChild(nm); a.appendChild(sub);
-        box.appendChild(a);
-      });
-      slot.appendChild(box); shown = true;
+    var b = el('a', 'nv-backbar');
+    b.href = href(d);
+    var t1 = el('span', 'nv-bb1');
+    if (just) bi(t1, '↩ Kembali ke bacaan tadi', '↩ Back to what you were reading');
+    else bi(t1, '▶ Sambung bacaan terakhir', '▶ Continue where you left off');
+    var t2 = el('b');
+    if (d.k === 'i') { t2.textContent = label(d); }
+    else {
+      t2.appendChild(document.createTextNode(label(d) + ' · '));
+      bi(t2, 'ayat ' + d.v, 'verse ' + d.v);
     }
-    if (shown) slot.hidden = false;
+    b.appendChild(t1); b.appendChild(t2);
+    slot.appendChild(b);
+    slot.hidden = false;
   }
   if (slot) {
     renderHome();
