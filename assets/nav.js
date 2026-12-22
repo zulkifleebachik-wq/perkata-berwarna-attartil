@@ -140,19 +140,16 @@
   var slot = document.getElementById('nv-resume');
   // Halaman yang baru ditinggalkan (sessionStorage): betul juga bila pengguna kembali
   // ke Laman Utama dengan butang Kembali (laman dipulihkan dari cache, referrer lama).
-  function card(d, ms, en, cls) {
-    var b = el('a', 'nv-backbar ' + cls);
-    b.href = href(d);
-    var t1 = el('span', 'nv-bb1'); bi(t1, ms, en);
-    var t2 = el('b');
-    if (d.k === 'i') { t2.textContent = label(d); }
-    else {
-      t2.appendChild(document.createTextNode(label(d)));
-      var v = el('span', 'nv-bv'); bi(v, 'ayat ' + d.v, 'verse ' + d.v);
-      t2.appendChild(v);
-    }
-    b.appendChild(t1); b.appendChild(t2);
-    return b;
+  function short(d) {
+    return (d.k === 'i' ? '📘 ' : '') + String(d.n || '').slice(0, 28) + (d.k === 'i' ? '' : ' : ' + d.v);
+  }
+  function pill(d, icon, cls, ms, en) {
+    var a = el('a', 'nv-pill ' + cls);
+    a.href = href(d);
+    a.title = (d.k === 'i' ? '' : 'Surah ') + (d.n || '') + (d.k === 'i' ? '' : ' · ayat ' + d.v);
+    a.setAttribute('aria-label', ms + ' / ' + en + ': ' + a.title);
+    a.appendChild(document.createTextNode(icon + ' ' + short(d)));
+    return a;
   }
   function renderHome() {
     if (!slot) return;
@@ -160,19 +157,12 @@
     slot.hidden = true;
     var rec = loadRecent();
     if (!rec.length) return;
-    // DUA kad (keputusan UZB 22 Dis 2026): bacaan terakhir + bacaan sebelum itu.
-    var just = false;
-    try {
-      var from = '';
-      try { from = sessionStorage.getItem('pb-nav-from') || ''; } catch (x) {}
-      if (!from && fromThisSite()) from = new URL(document.referrer).pathname;
-      just = (from === rec[0].p);
-    } catch (x) {}
-    var row = el('div', 'nv-cards' + (rec.length > 1 ? ' nv-two' : ''));
-    row.appendChild(card(rec[0],
-      just ? '↩ Kembali ke bacaan tadi' : '▶ Bacaan terakhir',
-      just ? '↩ Back to what you were reading' : '▶ Last read', 'nv-c1'));
-    if (rec.length > 1) row.appendChild(card(rec[1], '⏮ Sebelum itu', '⏮ Read before that', 'nv-c2'));
+    // Baris kecil (keputusan UZB 22 Dis 2026): bacaan terakhir + sebelum itu.
+    var row = el('div', 'nv-pills');
+    var lab = el('span', 'nv-plab'); bi(lab, 'Sambung:', 'Continue:');
+    row.appendChild(lab);
+    row.appendChild(pill(rec[0], '↩', 'nv-p1', 'Bacaan terakhir', 'Last read'));
+    if (rec.length > 1) row.appendChild(pill(rec[1], '⏮', 'nv-p2', 'Sebelum itu', 'Read before that'));
     slot.appendChild(row);
     slot.hidden = false;
   }
