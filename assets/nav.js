@@ -11,6 +11,21 @@
 
   // ← Kembali: undur satu langkah jika pengguna datang dari laman ini sendiri,
   // jika tidak (contoh: dibuka dari WhatsApp), terus ke Laman Utama (href asal).
+  // Keputusan UZB 22 Dis 2026: butang ini DISEMBUNYIKAN apabila ia hanya akan berganda
+  // dengan 🏠 — iaitu bila halaman sebelum ialah Laman Utama, atau halaman dibuka terus
+  // (WhatsApp / taip URL / tab baharu). Tanpa JavaScript ia kekal kelihatan dan ke Laman Utama.
+  function backIsUseful() {
+    if (!fromThisSite() || history.length <= 1) return false;
+    try { var p = new URL(document.referrer).pathname; if (p === '/' || p === '/index.html') return false; } catch (e) { return false; }
+    return true;
+  }
+  function updateBack() {
+    var els = document.querySelectorAll('.nv-back'), show = backIsUseful();
+    for (var i = 0; i < els.length; i++) els[i].style.display = show ? '' : 'none';
+  }
+  updateBack();
+  window.addEventListener('pageshow', updateBack);
+
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
