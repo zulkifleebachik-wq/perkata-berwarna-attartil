@@ -140,15 +140,14 @@
   var slot = document.getElementById('nv-resume');
   // Halaman yang baru ditinggalkan (sessionStorage): betul juga bila pengguna kembali
   // ke Laman Utama dengan butang Kembali (laman dipulihkan dari cache, referrer lama).
-  function short(d) {
-    return (d.k === 'i' ? '📘 ' : '') + String(d.n || '').slice(0, 28) + (d.k === 'i' ? '' : ' : ' + d.v);
-  }
-  function pill(d, icon, cls, ms, en) {
+  function pill(d, cls, ms, en) {
     var a = el('a', 'nv-pill ' + cls);
     a.href = href(d);
-    a.title = (d.k === 'i' ? '' : 'Surah ') + (d.n || '') + (d.k === 'i' ? '' : ' · ayat ' + d.v);
-    a.setAttribute('aria-label', ms + ' / ' + en + ': ' + a.title);
-    a.appendChild(document.createTextNode(icon + ' ' + short(d)));
+    var t = el('span', 'nv-ptag'); bi(t, ms, en);
+    a.appendChild(t);
+    var nm = (d.k === 'i' ? '📘 ' : '') + String(d.n || '').slice(0, 28);
+    a.appendChild(document.createTextNode(nm));
+    if (d.k !== 'i') { var v = el('span', 'nv-pv'); bi(v, 'ayat ' + d.v, 'verse ' + d.v); a.appendChild(v); }
     return a;
   }
   function renderHome() {
@@ -159,10 +158,10 @@
     if (!rec.length) return;
     // Baris kecil (keputusan UZB 22 Dis 2026): bacaan terakhir + sebelum itu.
     var row = el('div', 'nv-pills');
-    var lab = el('span', 'nv-plab'); bi(lab, 'Sambung:', 'Continue:');
+    var lab = el('span', 'nv-plab'); bi(lab, 'Sambung bacaan:', 'Continue reading:');
     row.appendChild(lab);
-    row.appendChild(pill(rec[0], '↩', 'nv-p1', 'Bacaan terakhir', 'Last read'));
-    if (rec.length > 1) row.appendChild(pill(rec[1], '⏮', 'nv-p2', 'Sebelum itu', 'Read before that'));
+    row.appendChild(pill(rec[0], 'nv-p1', 'Terakhir', 'Last'));
+    if (rec.length > 1) row.appendChild(pill(rec[1], 'nv-p2', 'Sebelumnya', 'Before'));
     slot.appendChild(row);
     slot.hidden = false;
   }
