@@ -140,34 +140,40 @@
   var slot = document.getElementById('nv-resume');
   // Halaman yang baru ditinggalkan (sessionStorage): betul juga bila pengguna kembali
   // ke Laman Utama dengan butang Kembali (laman dipulihkan dari cache, referrer lama).
+  function card(d, ms, en, cls) {
+    var b = el('a', 'nv-backbar ' + cls);
+    b.href = href(d);
+    var t1 = el('span', 'nv-bb1'); bi(t1, ms, en);
+    var t2 = el('b');
+    if (d.k === 'i') { t2.textContent = label(d); }
+    else {
+      t2.appendChild(document.createTextNode(label(d)));
+      var v = el('span', 'nv-bv'); bi(v, 'ayat ' + d.v, 'verse ' + d.v);
+      t2.appendChild(v);
+    }
+    b.appendChild(t1); b.appendChild(t2);
+    return b;
+  }
   function renderHome() {
     if (!slot) return;
     while (slot.firstChild) slot.removeChild(slot.firstChild);
     slot.hidden = true;
     var rec = loadRecent();
     if (!rec.length) return;
-    // SATU kad sahaja: bacaan paling akhir (keputusan UZB 22 Dis 2026 — elak semak).
-    var d = rec[0];
+    // DUA kad (keputusan UZB 22 Dis 2026): bacaan terakhir + bacaan sebelum itu.
     var just = false;
     try {
       var from = '';
       try { from = sessionStorage.getItem('pb-nav-from') || ''; } catch (x) {}
       if (!from && fromThisSite()) from = new URL(document.referrer).pathname;
-      just = (from === d.p);
+      just = (from === rec[0].p);
     } catch (x) {}
-    var b = el('a', 'nv-backbar');
-    b.href = href(d);
-    var t1 = el('span', 'nv-bb1');
-    if (just) bi(t1, '↩ Kembali ke bacaan tadi', '↩ Back to what you were reading');
-    else bi(t1, '▶ Sambung bacaan terakhir', '▶ Continue where you left off');
-    var t2 = el('b');
-    if (d.k === 'i') { t2.textContent = label(d); }
-    else {
-      t2.appendChild(document.createTextNode(label(d) + ' · '));
-      bi(t2, 'ayat ' + d.v, 'verse ' + d.v);
-    }
-    b.appendChild(t1); b.appendChild(t2);
-    slot.appendChild(b);
+    var row = el('div', 'nv-cards' + (rec.length > 1 ? ' nv-two' : ''));
+    row.appendChild(card(rec[0],
+      just ? '↩ Kembali ke bacaan tadi' : '▶ Bacaan terakhir',
+      just ? '↩ Back to what you were reading' : '▶ Last read', 'nv-c1'));
+    if (rec.length > 1) row.appendChild(card(rec[1], '⏮ Sebelum itu', '⏮ Read before that', 'nv-c2'));
+    slot.appendChild(row);
     slot.hidden = false;
   }
   if (slot) {
