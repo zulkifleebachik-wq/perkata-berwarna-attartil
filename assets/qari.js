@@ -1,4 +1,4 @@
-/* Bacaan qari: ▶ Dengar setiap ayat + Main berterusan + Mod Hafazan (1, 1–2, 1–2–3 …).
+/* Bacaan qari (kotak audio dilipat; ▶ membukanya): ▶ Dengar setiap ayat + Main berterusan + Mod Hafazan (1, 1–2, 1–2–3 …).
    Tanpa JS, butang ▶ ialah pautan terus ke fail MP3; kawalan Hafazan hanya muncul bila JS hidup. */
 (function(){
   var d=document; d.documentElement.classList.add('qr-js');
@@ -26,9 +26,9 @@
     wrap.innerHTML='<label class="qr-hf"><input type="checkbox" id="qr-hf"> 🔁 <span class="lm">Hafazan &amp; faham makna</span><span class="le" lang="en">Memorise &amp; understand</span></label>'+
       '<select class="qr-rep" id="qr-rep" aria-label="Ulang setiap pusingan / Repeats per round">'+
       '<option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option></select>';
-    var lab=bar.querySelector('.qr-auto'); bar.insertBefore(wrap, lab?lab.nextSibling:null);
+    var lab=bar.querySelector('.qr-auto'), box0=bar.querySelector('.qr-in')||bar; if(lab) lab.parentNode.insertBefore(wrap, lab.nextSibling); else box0.appendChild(wrap);
     st=d.createElement('span'); st.className='qr-st'; st.setAttribute('aria-live','polite');
-    var sm=bar.querySelector('small'); bar.insertBefore(st, sm);
+    var sm=bar.querySelector('small'); if(sm) sm.parentNode.insertBefore(st, sm); else box0.appendChild(st);
     hf=d.getElementById('qr-hf'); rep=d.getElementById('qr-rep');
     try{ hf.checked=localStorage.getItem('pb-qr-hf')==='1'; rep.value=localStorage.getItem('pb-qr-rep')||'1';
       hf.addEventListener('change',function(){ try{localStorage.setItem('pb-qr-hf',hf.checked?'1':'0')}catch(x){} });
@@ -53,6 +53,7 @@
   d.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a.qr-link'); if(!a) return;
     e.preventDefault();
+    if(bar && 'open' in bar) bar.open=true;
     if(cur===a && !au.paused){ stopAll(); return; }
     stopAll();
     if(hf && hf.checked){ var i=links.indexOf(a); plan=buildPlan(i); step=0; pos=0; d.documentElement.classList.add('qr-focus'); runStep(); }
