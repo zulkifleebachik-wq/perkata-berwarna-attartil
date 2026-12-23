@@ -23,7 +23,7 @@
       '.qr-js .num .qr-link.qr-on{color:var(--bg)}.qr-st{flex-basis:100%;font-weight:700;color:var(--gold)}.qr-st:empty{display:none}.qr-stop{font:inherit;font-size:14px;font-weight:700;color:var(--bg);background:var(--gold);border:0;border-radius:999px;padding:4px 12px;margin-left:8px;cursor:pointer;min-height:30px}';
     d.head.appendChild(css);
     var wrap=d.createElement('span'); wrap.style.cssText='display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px';
-    wrap.innerHTML='<label class="qr-hf"><input type="checkbox" id="qr-hf"> 🔁 <span class="lm">Hafazan</span><span class="le" lang="en">Memorise</span></label>'+
+    wrap.innerHTML='<label class="qr-hf"><input type="checkbox" id="qr-hf"> 🔁 <span class="lm">Hafazan &amp; faham makna</span><span class="le" lang="en">Memorise &amp; understand</span></label>'+
       '<select class="qr-rep" id="qr-rep" aria-label="Ulang setiap pusingan / Repeats per round">'+
       '<option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option></select>';
     var lab=bar.querySelector('.qr-auto'); bar.insertBefore(wrap, lab?lab.nextSibling:null);
