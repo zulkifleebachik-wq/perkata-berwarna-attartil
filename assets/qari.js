@@ -8,7 +8,7 @@
   function sec(a){return a.closest('section.ay');}
   function lang(){var e=d.getElementById('lg-en');return e&&e.checked?'en':'ms';}
   function mark(a,on){ if(!a)return; a.classList.toggle('qr-on',on); var s=sec(a); if(s) s.classList.toggle('qr-now',on); }
-  function stopAll(){ clearTimeout(gapT); au.pause(); mark(cur,false); cur=null; plan=null; status(''); }
+  function stopAll(){ d.documentElement.classList.remove('qr-focus'); clearTimeout(gapT); au.pause(); mark(cur,false); cur=null; plan=null; status(''); }
   function play(a,scroll){
     mark(cur,false); cur=a; mark(a,true);
     if(scroll){ try{ sec(a).scrollIntoView({behavior:'smooth',block:'start'}); }catch(x){} }
@@ -20,7 +20,7 @@
     var css=d.createElement('style');
     css.textContent='.qr-hf{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;cursor:pointer;min-height:32px}'+
       '.qr-hf input{width:20px;height:20px;accent-color:var(--gold)}.qr-rep{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:3px 6px;min-height:32px}'+
-      '.qr-js .num .qr-link.qr-on{color:var(--bg)}.qr-st{flex-basis:100%;font-weight:700;color:var(--gold)}.qr-st:empty{display:none}.qr-stop{font:inherit;font-size:14px;font-weight:700;color:var(--bg);background:var(--gold);border:0;border-radius:999px;padding:4px 12px;margin-left:8px;cursor:pointer;min-height:30px}';
+      '.qr-js .num .qr-link.qr-on{color:var(--bg)}html.qr-focus section.ay:not(.qr-now){opacity:.35;transition:opacity .3s}html.qr-focus section.ay.qr-now .ms{font-size:1.18em;font-weight:700}html.qr-focus section.ay.qr-now .tr{font-size:1.08em}.qr-st{flex-basis:100%;font-weight:700;color:var(--gold)}.qr-st:empty{display:none}.qr-stop{font:inherit;font-size:14px;font-weight:700;color:var(--bg);background:var(--gold);border:0;border-radius:999px;padding:4px 12px;margin-left:8px;cursor:pointer;min-height:30px}';
     d.head.appendChild(css);
     var wrap=d.createElement('span'); wrap.style.cssText='display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px';
     wrap.innerHTML='<label class="qr-hf"><input type="checkbox" id="qr-hf"> 🔁 <span class="lm">Hafazan &amp; faham makna</span><span class="le" lang="en">Memorise &amp; understand</span></label>'+
@@ -55,14 +55,14 @@
     e.preventDefault();
     if(cur===a && !au.paused){ stopAll(); return; }
     stopAll();
-    if(hf && hf.checked){ var i=links.indexOf(a); plan=buildPlan(i); step=0; pos=0; runStep(); }
+    if(hf && hf.checked){ var i=links.indexOf(a); plan=buildPlan(i); step=0; pos=0; d.documentElement.classList.add('qr-focus'); runStep(); }
     else play(a,false);
   });
   au.addEventListener('ended',function(){
     if(plan){
       var s=plan[step]; pos++;
       if(pos<s.k){ play(links[s.from+pos], false); return; }
-      pos=0; step++; mark(cur,false);
+      pos=0; step++;
       if(step>=plan.length){ var en=lang()==='en'; stopAll(); status(''); return; }
       gapT=setTimeout(runStep, 900); return;
     }
