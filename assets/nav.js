@@ -195,4 +195,4 @@
 })();
 
 /* "Tafsir & nota" setiap ayat: jika ayat itu hanya ada satu kotak, buka terus */
-(function(){document.addEventListener('change',function(e){var x=e.target;if(!x.classList||!x.classList.contains('ax'))return;var s=x.closest('section.ay');if(!s)return;var d=s.querySelectorAll(':scope > details.nn, :scope > details.tb');if(d.length===1)d[0].open=x.checked;});})();
+(function(){document.addEventListener('change',function(e){var x=e.target;if(!x.classList||!x.classList.contains('ax'))return;var s=x.closest('section.ay');if(!s)return;var d=s.querySelectorAll(':scope > details.nn, :scope > details.tb');if(d.length===1)d[0].open=x.checked;var h=false;try{h=CSS.supports('selector(:has(*))')}catch(_){}if(!h&&x.checked&&d.length&&d[0].scrollIntoView)try{d[0].scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}});})();
