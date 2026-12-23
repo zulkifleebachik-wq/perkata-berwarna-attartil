@@ -1,27 +1,75 @@
-/* Bacaan qari (prototaip): ▶ Dengar setiap ayat + Main berterusan. Tanpa JS, butang ialah pautan terus ke fail MP3. */
+/* Bacaan qari: ▶ Dengar setiap ayat + Main berterusan + Mod Hafazan (1, 1–2, 1–2–3 …).
+   Tanpa JS, butang ▶ ialah pautan terus ke fail MP3; kawalan Hafazan hanya muncul bila JS hidup. */
 (function(){
   var d=document; d.documentElement.classList.add('qr-js');
-  var au=new Audio(); au.preload='none'; var cur=null;
+  var au=new Audio(); au.preload='none';
+  var cur=null, plan=null, step=0, gapT=null;
+  var links=[].slice.call(d.querySelectorAll('section.ay a.qr-link'));
   function sec(a){return a.closest('section.ay');}
-  function stop(){ if(cur){cur.classList.remove('qr-on'); var s=sec(cur); if(s) s.classList.remove('qr-now');} cur=null; }
-  function play(a){
-    stop(); cur=a; a.classList.add('qr-on'); var s=sec(a); if(s) s.classList.add('qr-now');
-    au.src=a.href; var p=au.play(); if(p&&p.catch) p.catch(function(){ stop(); });
+  function lang(){var e=d.getElementById('lg-en');return e&&e.checked?'en':'ms';}
+  function mark(a,on){ if(!a)return; a.classList.toggle('qr-on',on); var s=sec(a); if(s) s.classList.toggle('qr-now',on); }
+  function stopAll(){ clearTimeout(gapT); au.pause(); mark(cur,false); cur=null; plan=null; status(''); }
+  function play(a,scroll){
+    mark(cur,false); cur=a; mark(a,true);
+    if(scroll){ try{ sec(a).scrollIntoView({behavior:'smooth',block:'start'}); }catch(x){} }
+    au.src=a.href; var p=au.play(); if(p&&p.catch) p.catch(function(){ stopAll(); });
   }
+  /* ---- kawalan Hafazan (dibina oleh JS) ---- */
+  var bar=d.querySelector('.qr-bar'), hf, rep, st;
+  if(bar){
+    var css=d.createElement('style');
+    css.textContent='.qr-hf{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;cursor:pointer;min-height:32px}'+
+      '.qr-hf input{width:20px;height:20px;accent-color:var(--gold)}.qr-rep{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:3px 6px;min-height:32px}'+
+      '.qr-js .num .qr-link.qr-on{color:var(--bg)}.qr-st{flex-basis:100%;font-weight:700;color:var(--gold)}.qr-st:empty{display:none}.qr-stop{font:inherit;font-size:14px;font-weight:700;color:var(--bg);background:var(--gold);border:0;border-radius:999px;padding:4px 12px;margin-left:8px;cursor:pointer;min-height:30px}';
+    d.head.appendChild(css);
+    var wrap=d.createElement('span'); wrap.style.cssText='display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px';
+    wrap.innerHTML='<label class="qr-hf"><input type="checkbox" id="qr-hf"> 🔁 <span class="lm">Hafazan</span><span class="le" lang="en">Memorise</span></label>'+
+      '<select class="qr-rep" id="qr-rep" aria-label="Ulang setiap pusingan / Repeats per round">'+
+      '<option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option></select>';
+    var lab=bar.querySelector('.qr-auto'); bar.insertBefore(wrap, lab?lab.nextSibling:null);
+    st=d.createElement('span'); st.className='qr-st'; st.setAttribute('aria-live','polite');
+    var sm=bar.querySelector('small'); bar.insertBefore(st, sm);
+    hf=d.getElementById('qr-hf'); rep=d.getElementById('qr-rep');
+    try{ hf.checked=localStorage.getItem('pb-qr-hf')==='1'; rep.value=localStorage.getItem('pb-qr-rep')||'1';
+      hf.addEventListener('change',function(){ try{localStorage.setItem('pb-qr-hf',hf.checked?'1':'0')}catch(x){} });
+      rep.addEventListener('change',function(){ try{localStorage.setItem('pb-qr-rep',rep.value)}catch(x){} }); }catch(x){}
+  }
+  function num(a){ var m=/(\d{3})\.mp3$/.exec(a.href); return m?+m[1]:''; }
+  function status(t){ if(!st) return; st.innerHTML=t; if(t){ var b=d.createElement('button'); b.type='button'; b.className='qr-stop';
+      b.textContent=lang()==='en'?'■ Stop':'■ Berhenti'; b.onclick=stopAll; st.appendChild(b);} }
+  function showRound(){
+    var s=plan[step], en=lang()==='en';
+    var r=(en?'Round ':'Pusingan ')+s.k+': '+(en?'verse':'ayat')+' '+num(links[s.from])+(s.k>1?'–'+num(links[s.from+s.k-1]):'')+
+          (s.n>1?' · '+s.r+'/'+s.n:'');
+    status('🔁 '+r);
+  }
+  function buildPlan(i){
+    var n=+(rep&&rep.value||1), p=[];
+    for(var k=1;i+k-1<links.length;k++) for(var r=1;r<=n;r++) p.push({from:i,k:k,r:r,n:n});
+    return p;
+  }
+  var pos=0; // kedudukan dalam pusingan semasa
+  function runStep(){ var s=plan[step]; showRound(); play(links[s.from+pos], pos===0 && s.r===1); }
   d.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a.qr-link'); if(!a) return;
     e.preventDefault();
-    if(cur===a && !au.paused){ au.pause(); stop(); return; }
-    play(a);
+    if(cur===a && !au.paused){ stopAll(); return; }
+    stopAll();
+    if(hf && hf.checked){ var i=links.indexOf(a); plan=buildPlan(i); step=0; pos=0; runStep(); }
+    else play(a,false);
   });
   au.addEventListener('ended',function(){
-    var a=cur, s=a&&sec(a); stop();
-    var box=d.getElementById('qr-auto'); if(!box||!box.checked||!s) return;
-    var n=s.nextElementSibling; while(n && !(n.matches&&n.matches('section.ay'))) n=n.nextElementSibling;
-    var b=n&&n.querySelector('a.qr-link'); if(!b) return;
-    try{ n.scrollIntoView({behavior:'smooth',block:'start'}); }catch(x){}
-    play(b);
+    if(plan){
+      var s=plan[step]; pos++;
+      if(pos<s.k){ play(links[s.from+pos], false); return; }
+      pos=0; step++; mark(cur,false);
+      if(step>=plan.length){ var en=lang()==='en'; stopAll(); status(''); return; }
+      gapT=setTimeout(runStep, 900); return;
+    }
+    var a=cur, s2=a&&sec(a); mark(cur,false); cur=null;
+    var box=d.getElementById('qr-auto'); if(!box||!box.checked||!s2) return;
+    var j=links.indexOf(a); if(j>=0 && links[j+1]) play(links[j+1], true);
   });
-  au.addEventListener('error',function(){ stop(); });
+  au.addEventListener('error',function(){ stopAll(); });
   try{ var k='pb-qr-auto', box=d.getElementById('qr-auto'); if(box){ box.checked=localStorage.getItem(k)==='1'; box.addEventListener('change',function(){ try{localStorage.setItem(k,box.checked?'1':'0')}catch(x){} }); } }catch(x){}
 })();
