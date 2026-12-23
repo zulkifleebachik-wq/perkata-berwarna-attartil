@@ -193,3 +193,6 @@
     });
   }
 })();
+
+/* "Tafsir & nota" setiap ayat: jika ayat itu hanya ada satu kotak, buka terus */
+(function(){document.addEventListener('change',function(e){var x=e.target;if(!x.classList||!x.classList.contains('ax'))return;var s=x.closest('section.ay');if(!s)return;var d=s.querySelectorAll(':scope > details.nn, :scope > details.tb');if(d.length===1)d[0].open=x.checked;});})();
