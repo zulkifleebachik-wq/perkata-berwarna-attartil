@@ -193,3 +193,6 @@
     });
   }
 })();
+
+/* cip ayat (Tafsir / Nota bahasa / Kehalusan …): bila dihidupkan, buka terus kotaknya */
+(function(){document.addEventListener('change',function(e){var x=e.target;if(!x.classList||!x.classList.contains('ax'))return;var s=x.closest('section.ay');if(!s)return;var d=s.querySelectorAll(':scope > '+x.getAttribute('data-s'));for(var i=0;i<d.length;i++){d[i].open=x.checked;}if(x.checked&&d[0]){try{d[0].scrollIntoView({behavior:'smooth',block:'nearest'})}catch(_){}}});})();
