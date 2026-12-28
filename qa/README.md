@@ -8,6 +8,8 @@ python3 qa/ligatur.py semak              # 0 masalah
 python3 qa/faail.py                      # 0 RALAT
 ```
 
+`python3 qa/rujukan.py`: 0 RALAT. ATV juga mesti membaca setiap contoh baharu bersama kotak yang dipautkan.
+
 Semak satu halaman: `python3 qa/ligatur.py semak al-insan/index.html` · `python3 qa/faail.py al-insan/index.html`
 
 ## 1. `qa/ligatur.py` — warna huruf bercantum
