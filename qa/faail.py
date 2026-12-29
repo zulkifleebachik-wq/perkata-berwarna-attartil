@@ -17,7 +17,7 @@ import os, re, sys, glob, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEC = re.compile(r'<section class="ay" id="a(\d+)"[^>]*>.*?</section>', re.S)
-CARD = re.compile(r'<div class="w[^"]*"><p class="ar[^"]*"[^>]*>(.*?)</p>')
+CARD = re.compile(r'<div class="w[^"]*">(?:<a class="wd"[^>]*></a>)?<p class="ar[^"]*"[^>]*>(.*?)</p>')
 BR = re.compile(r'<span class="fa ([a-z]+)">\(<span class="lm">(.*?)</span><span class="le" lang="en">(.*?)</span>\)')
 FAAR = re.compile(r'<span class="faar[^"]*"[^>]*>(.*)</span>', re.S)
 SEG = re.compile(r'<span class="([pnv])">([^<]*)</span>')
