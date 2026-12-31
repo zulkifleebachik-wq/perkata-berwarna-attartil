@@ -161,7 +161,13 @@
     var t = el('span', 'nv-ptag'); bi(t, ms, en);
     a.appendChild(t);
     var nm = (d.k === 'i' ? '📘 ' : '') + String(d.n || '').slice(0, 28);
-    a.appendChild(document.createTextNode(nm));
+    // Nama huruf dengan tanda sukun Madinah (contoh: "Qad قَدۡ") perlu fon Mushaf; fon biasa memaparkan kotak kosong.
+    var m = /^(.*?)([\u0600-\u06ff]*[\u06e1\u0656\u0657\u065e][\u0600-\u06ff]*)$/.exec(nm);
+    if (m) {
+      var w = el('span', '', m[1]), ar = el('bdi', '', m[2]);
+      ar.lang = 'ar'; ar.dir = 'rtl'; ar.style.fontFamily = "'KFGQPC Hafs','Amiri Quran',serif";
+      w.appendChild(ar); a.appendChild(w);
+    } else a.appendChild(document.createTextNode(nm));
     if (d.k !== 'i') { var v = el('span', 'nv-pv'); bi(v, 'ayat ' + d.v, 'verse ' + d.v); a.appendChild(v); }
     return a;
   }
