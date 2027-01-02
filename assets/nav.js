@@ -210,3 +210,76 @@
 
 /* Kekalkan bahasa dari halaman ilmu ke halaman surah (keputusan UZB 29 Dis 2026): halaman ilmu dibuka dalam BM; apabila pautan diklik, bahasa yang sedang dibaca disimpan */
 (function(){if(location.pathname.indexOf('/ilmu/')<0)return;var en=document.getElementById('lg-en'),ms=document.getElementById('lg-ms');if(!en||!ms)return;function simpan(e){if(e.type==='auxclick'&&e.button!==1)return;var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a||a.origin!==location.origin||a.pathname===location.pathname)return;try{localStorage.setItem('yq-lang2',en.checked?'en':'ms')}catch(x){}}document.addEventListener('click',simpan,true);document.addEventListener('auxclick',simpan,true);window.addEventListener('pageshow',function(){try{var L=localStorage.getItem('yq-lang2');if(L==='en')en.checked=true;else if(L==='ms')ms.checked=true}catch(x){}})})();
+// Tukar BM/EN: kekalkan tempat bacaan. Teks BM dan EN tidak sama panjang, maka tanpa ini halaman melompat jauh (iPhone).
+(function () {
+  var S = '.w,.ex,.note,p,li,h1,h2,h3,h4,summary,td,th,.card,section.ay', T = null, akhir = null;
+  function bar(l) {
+    for (var x = l; x && x !== document.body; x = x.parentElement) {
+      var p = getComputedStyle(x).position;
+      if (p === 'sticky' || p === 'fixed') { var r = x.getBoundingClientRect(); return r.top < 2 ? Math.max(0, r.bottom) : 0; }
+    }
+    return 0;
+  }
+  // Isi kotak <details> yang tertutup masih melaporkan ukuran walaupun tidak kelihatan.
+  function tutup(e) {
+    for (var d = e.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) {
+      var m = d.querySelector('summary'); if (!m || !m.contains(e)) return true;
+    }
+    return false;
+  }
+  // Calon sauh: unsur yang wujud dalam kedua-dua bahasa dan kelihatan di bawah bar.
+  function cari(l) {
+    var b = bar(l), H = window.innerHeight, a = document.querySelectorAll(S), dalam = [], lintas = [], i, r, c;
+    for (i = 0; i < a.length; i++) {
+      r = a[i].getBoundingClientRect();
+      if (r.height < 1 || r.bottom <= b + 4 || r.top >= H || a[i].closest('.lm,.le') || l.parentElement.contains(a[i]) || tutup(a[i])) continue;
+      c = { e: a[i], t: r.top - b, h: r.height };
+      if (r.top >= b) { if (dalam.length < 4) dalam.push(c); } else lintas.push(c);
+    }
+    lintas.sort(function (x, y) { return x.h - y.h; });
+    var dekat = dalam.filter(function (x) { return x.t < (H - b) * 0.5; });
+    return { l: l, c: dekat.concat(lintas, dalam) };
+  }
+  function betulkan(s) {
+    var b = bar(s.l), h = document.documentElement, i, c, r, d;
+    for (i = 0; i < s.c.length; i++) { c = s.c[i]; r = c.e.getBoundingClientRect(); if (r.height >= 1) break; }
+    if (i === s.c.length) return;
+    d = r.top - b - (c.t < 0 ? c.t * r.height / c.h : c.t);
+    if (Math.abs(d) < 1) return;
+    var o = h.style.scrollBehavior; h.style.scrollBehavior = 'auto'; window.scrollBy(0, d); h.style.scrollBehavior = o;
+  }
+  // Sauh lama hanya diguna semula jika susunan halaman belum berubah (contoh: Akar kata, saiz teks, kotak nota).
+  function ukur(s) {
+    for (var i = 0; i < s.c.length; i++) { var r = s.c[i].e.getBoundingClientRect(); if (r.height >= 1) return { t: r.top, h: r.height }; }
+    return null;
+  }
+  function tetap(a) { var q = ukur(a.s); return !!q && !!a.q && Math.abs(q.t - a.q.t) < 2 && Math.abs(q.h - a.q.h) < 2; }
+  function sedia(l) {
+    try {
+      if ((window.scrollY || 0) < 5) { T = null; return; }
+      // Tukar berulang kali tanpa menatal: guna sauh yang sama supaya tidak hanyut.
+      T = akhir && Math.abs(window.scrollY - akhir.y) < 2 && tetap(akhir) ? akhir.s : cari(l);
+    } catch (x) { T = null; }
+  }
+  document.addEventListener('click', function (v) {
+    var l = v.target && v.target.closest ? v.target.closest('label[for="lg-ms"],label[for="lg-en"]') : null;
+    if (l) { var i = document.getElementById(l.htmlFor); if (i && !i.checked) sedia(l); }
+  }, true);
+  // Papan kekunci: anak panah atau ruang pada butang bahasa.
+  document.addEventListener('keydown', function (v) {
+    var x = v.target;
+    if (x && x.name === 'lg' && /^Arrow|^ $/.test(v.key)) { var l = document.querySelector('label[for="' + x.id + '"]'); if (l) sedia(l); }
+  }, true);
+  document.addEventListener('change', function (v) {
+    if (!v.target || v.target.name !== 'lg' || !T) return;
+    var s = T, h = document.documentElement, henti = false; T = null;
+    function tamat() { henti = true; }
+    function satu() { if (henti) return; try { betulkan(s); akhir = { s: s, y: window.scrollY, q: ukur(s) }; } catch (x) {} }
+    ['touchstart', 'wheel', 'keydown'].forEach(function (k) { window.addEventListener(k, tamat, { passive: true, once: true }); });
+    h.style.overflowAnchor = 'none';
+    satu();
+    requestAnimationFrame(function () { satu(); requestAnimationFrame(satu); });
+    setTimeout(satu, 120);
+    setTimeout(function () { satu(); h.style.overflowAnchor = ''; ['touchstart', 'wheel', 'keydown'].forEach(function (k) { window.removeEventListener(k, tamat); }); }, 350);
+  });
+})();
