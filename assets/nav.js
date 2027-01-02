@@ -262,10 +262,16 @@
     } catch (x) { T = null; }
   }
   // Tekanan butang saiz teks sudah dijaga oleh skrip halaman; di sini hanya papan kekunci bagi saiz teks.
+  // Benar hanya jika skrip halaman surah akan menjaga tekanan saiz teks (ada ayat pada atau di bawah bar).
+  function ayPegang() {
+    var g = document.querySelector('.legend'), b = g ? g.getBoundingClientRect().bottom : 0, a = document.querySelectorAll('.ay'), i, r;
+    for (i = 0; i < a.length; i++) { r = a[i].getBoundingClientRect(); if (r.bottom > b) return i > 0 || r.top <= b; }
+    return false;
+  }
   document.addEventListener('click', function (v) {
     var l = v.target && v.target.closest ? v.target.closest('label[for="lg-ms"],label[for="lg-en"],label[for="rt"],label[for^="fs-"]') : null;
-    // Halaman surah (.ay) ada skrip sendiri bagi tekanan saiz teks; Laman Utama tiada.
-    if (l && /^fs-/.test(l.htmlFor) && document.querySelector('.ay')) { T = null; return; }
+    // Di dalam ayat, skrip halaman yang menjaga; sebelum ayat pertama, selepas ayat terakhir dan di Laman Utama, skrip ini.
+    if (l && /^fs-/.test(l.htmlFor) && ayPegang()) { T = null; return; }
     if (l) { var i = document.getElementById(l.htmlFor); if (i && (i.id === 'rt' || !i.checked)) sedia(l); }
   }, true);
   // Papan kekunci: anak panah atau ruang pada butang bahasa dan saiz teks, ruang pada Akar kata.
