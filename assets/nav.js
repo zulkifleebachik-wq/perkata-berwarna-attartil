@@ -210,9 +210,9 @@
 
 /* Kekalkan bahasa dari halaman ilmu ke halaman surah (keputusan UZB 29 Dis 2026): halaman ilmu dibuka dalam BM; apabila pautan diklik, bahasa yang sedang dibaca disimpan */
 (function(){if(location.pathname.indexOf('/ilmu/')<0)return;var en=document.getElementById('lg-en'),ms=document.getElementById('lg-ms');if(!en||!ms)return;function simpan(e){if(e.type==='auxclick'&&e.button!==1)return;var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a||a.origin!==location.origin||a.pathname===location.pathname)return;try{localStorage.setItem('yq-lang2',en.checked?'en':'ms')}catch(x){}}document.addEventListener('click',simpan,true);document.addEventListener('auxclick',simpan,true);window.addEventListener('pageshow',function(){try{var L=localStorage.getItem('yq-lang2');if(L==='en')en.checked=true;else if(L==='ms')ms.checked=true}catch(x){}})})();
-// Tukar BM/EN: kekalkan tempat bacaan. Teks BM dan EN tidak sama panjang, maka tanpa ini halaman melompat jauh (iPhone).
+// Tukar BM/EN atau Akar kata: kekalkan tempat bacaan. Panjang halaman berubah, maka tanpa ini halaman melompat jauh (iPhone).
 (function () {
-  var S = '.w,.ex,.note,p,li,h1,h2,h3,h4,summary,td,th,.card,section.ay', T = null, akhir = null;
+  var S = '.w,.ex,.note,.nnb,p,li,h1,h2,h3,h4,summary,td,th,.card,section.ay', T = null, akhir = null;
   function bar(l) {
     for (var x = l; x && x !== document.body; x = x.parentElement) {
       var p = getComputedStyle(x).position;
@@ -261,17 +261,20 @@
       T = akhir && Math.abs(window.scrollY - akhir.y) < 2 && tetap(akhir) ? akhir.s : cari(l);
     } catch (x) { T = null; }
   }
+  // Tekanan butang saiz teks sudah dijaga oleh skrip halaman; di sini hanya papan kekunci bagi saiz teks.
   document.addEventListener('click', function (v) {
-    var l = v.target && v.target.closest ? v.target.closest('label[for="lg-ms"],label[for="lg-en"]') : null;
-    if (l) { var i = document.getElementById(l.htmlFor); if (i && !i.checked) sedia(l); }
+    var l = v.target && v.target.closest ? v.target.closest('label[for="lg-ms"],label[for="lg-en"],label[for="rt"],label[for^="fs-"]') : null;
+    // Halaman surah (.ay) ada skrip sendiri bagi tekanan saiz teks; Laman Utama tiada.
+    if (l && /^fs-/.test(l.htmlFor) && document.querySelector('.ay')) { T = null; return; }
+    if (l) { var i = document.getElementById(l.htmlFor); if (i && (i.id === 'rt' || !i.checked)) sedia(l); }
   }, true);
-  // Papan kekunci: anak panah atau ruang pada butang bahasa.
+  // Papan kekunci: anak panah atau ruang pada butang bahasa dan saiz teks, ruang pada Akar kata.
   document.addEventListener('keydown', function (v) {
     var x = v.target;
-    if (x && x.name === 'lg' && /^Arrow|^ $/.test(v.key)) { var l = document.querySelector('label[for="' + x.id + '"]'); if (l) sedia(l); }
+    if (x && ((x.name === 'lg' || /^fs-/.test(x.id)) && /^Arrow|^ $/.test(v.key) || x.id === 'rt' && v.key === ' ')) { var l = document.querySelector('label[for="' + x.id + '"]'); if (l) sedia(l); }
   }, true);
   document.addEventListener('change', function (v) {
-    if (!v.target || v.target.name !== 'lg' || !T) return;
+    if (!v.target || v.target.name !== 'lg' && !/^(rt|fs-[sml])$/.test(v.target.id) || !T) return;
     var s = T, h = document.documentElement, henti = false; T = null;
     function tamat() { henti = true; }
     function satu() { if (henti) return; try { betulkan(s); akhir = { s: s, y: window.scrollY, q: ukur(s) }; } catch (x) {} }
